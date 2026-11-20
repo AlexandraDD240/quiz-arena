@@ -1,0 +1,26 @@
+server:
+  http_port: 8082
+  grpc_port: 50052
+
+quiz_service:
+  grpc_addr: "localhost:50051"
+
+database:
+  host: "localhost"
+  port: 5434
+  username: "admin"
+  password: "admin"
+  name: "match_db"
+  ssl_mode: "disable"
+
+redis:
+  host: "localhost"
+  port: 6380
+  password: ""
+  db: 0
+
+kafka:
+  host: "localhost"
+  port: 9092
+  quiz_events_topic: "quiz.events"
+  match_events_topic: "match.events"

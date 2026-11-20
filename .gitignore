@@ -1,0 +1,10 @@
+*.exe
+*.test
+*.out
+coverage.out
+.vscode/
+.idea/
+.DS_Store
+.env
+go.work
+go.work.

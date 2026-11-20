@@ -1,0 +1,123 @@
+services:
+  quiz-db:
+    image: postgres:15-alpine
+    container_name: quiz-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: quiz_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - quiz_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d quiz_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - quiz-net
+
+  match-db:
+    image: postgres:15-alpine
+    container_name: match-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: match_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - match_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d match_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - quiz-net
+
+  quiz-redis:
+    image: redis:7-alpine
+    container_name: quiz-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - quiz_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - quiz-net
+
+  match-redis:
+    image: redis:7-alpine
+    container_name: match-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - match_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - quiz-net
+
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka
+    user: root
+    environment:
+      - CLUSTER_ID=5L6g3nShT-eMCtK--X86sw
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_LISTENERS=PLAINTEXT_HOST://:9092,PLAINTEXT_DOCKER://:9094,CONTROLLER://:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT_HOST://localhost:9092,PLAINTEXT_DOCKER://kafka:9094
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,PLAINTEXT_DOCKER:PLAINTEXT
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+      - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT_DOCKER
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - KAFKA_LOG_DIRS=/kafka/kraft-combined-logs
+    ports:
+      - "9092:9092"
+      - "9094:9094"
+    volumes:
+      - kafka_data:/kafka/kraft-combined-logs
+    networks:
+      - quiz-net
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    depends_on:
+      - kafka
+    ports:
+      - "8085:8080"
+    environment:
+      - KAFKA_CLUSTERS_0_BOOTSTRAP_SERVERS=kafka:9094
+      - KAFKA_CLUSTERS_0_NAME=quiz-kraft
+      - KAFKA_UI_AUTH_ENABLED=false
+    networks:
+      - quiz-net
+
+volumes:
+  quiz_db_data:
+  match_db_data:
+  quiz_redis_data:
+  match_redis_data:
+  kafka_data:
+
+networks:
+  quiz-net:
+    name: quiz-net
+    driver: bridge
