@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package match.service.v1;
+
+option go_package = "quiz-arena/match-service/internal/pb/match_api;match_api";
+
+import "google/api/annotations.proto";
+
+service MatchService {
+  rpc RegisterTeam (RegisterTeamReq) returns (RegisterTeamResp) {
+    option (google.api.http) = {
+      post: "/api/v1/matches/{quiz_id}/teams"
+      body: "*"
+    };
+  }
+
+  rpc GetTeams (GetTeamsReq) returns (GetTeamsResp) {
+    option (google.api.http) = {
+      get: "/api/v1/matches/{quiz_id}/teams"
+    };
+  }
+
+  rpc SubmitAnswer (SubmitAnswerReq) returns (SubmitAnswerResp) {
+    option (google.api.http) = {
+      post: "/api/v1/matches/{quiz_id}/answers"
+      body: "*"
+    };
+  }
+
+  rpc GetLeaderboard (GetLeaderboardReq) returns (GetLeaderboardResp) {
+    option (google.api.http) = {
+      get: "/api/v1/matches/{quiz_id}/leaderboard"
+    };
+  }
+}
+
+message TeamInfo {
+  string id = 1;
+  string quiz_id = 2;
+  string name = 3;
+  int32 total_score = 4;
+}
+
+message LeaderItem {
+  int32 place = 1;
+  string team_id = 2;
+  string team_name = 3;
+  int32 score = 4;
+}
+
+message RegisterTeamReq {
+  string quiz_id = 1;
+  string name = 2;
+}
+
+message RegisterTeamResp {
+  string team_id = 1;
+  string name = 2;
+}
+
+message GetTeamsReq {
+  string quiz_id = 1;
+}
+
+message GetTeamsResp {
+  repeated TeamInfo teams = 1;
+}
+
+message SubmitAnswerReq {
+  string quiz_id = 1;
+  string team_id = 2;
+  string round_id = 3;
+  string question_id = 4;
+  string answer = 5;
+}
+
+message SubmitAnswerResp {
+  string submission_id = 1;
+  bool is_correct = 2;
+  int32 points = 3;
+  string msg = 4;
+}
+
+message GetLeaderboardReq {
+  string quiz_id = 1;
+}
+
+message GetLeaderboardResp {
+  string quiz_id = 1;
+  repeated LeaderItem items = 10;
+}

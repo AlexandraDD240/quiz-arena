@@ -1,0 +1,160 @@
+syntax = "proto3";
+
+package quiz.service.v1;
+
+option go_package = "quiz-arena/quiz-service/internal/pb/quiz_api;quiz_api";
+
+import "google/api/annotations.proto";
+
+service QuizService {
+  rpc CreateQuiz (CreateQuizReq) returns (CreateQuizResp) {
+    option (google.api.http) = {
+      post: "/api/v1/quizzes"
+      body: "*"
+    };
+  }
+
+  rpc GetQuizzes (GetQuizzesReq) returns (GetQuizzesResp) {
+    option (google.api.http) = {
+      get: "/api/v1/quizzes"
+    };
+  }
+
+  rpc GetQuizById (GetQuizByIdReq) returns (GetQuizByIdResp) {
+    option (google.api.http) = {
+      get: "/api/v1/quizzes/{id}"
+    };
+  }
+
+  rpc AddRound (AddRoundReq) returns (AddRoundResp) {
+    option (google.api.http) = {
+      post: "/api/v1/quizzes/{id}/rounds"
+      body: "*"
+    };
+  }
+
+  rpc UpdateRoundStatus (UpdateRoundStatusReq) returns (UpdateRoundStatusResp) {
+    option (google.api.http) = {
+      patch: "/api/v1/rounds/{id}/status"
+      body: "*"
+    };
+  }
+
+  rpc FinishQuiz (FinishQuizReq) returns (FinishQuizResp) {
+    option (google.api.http) = {
+      patch: "/api/v1/quizzes/{id}/finish"
+    };
+  }
+
+  rpc CheckQuizExists (CheckQuizExistsReq) returns (CheckQuizExistsResp);
+  rpc VerifyAnswer (VerifyAnswerReq) returns (VerifyAnswerResp);
+}
+
+message QuizInfo {
+  string id = 1;
+  string title = 2;
+  string quiz_date = 3;
+  string status = 4;
+  int32 teams_count = 5;
+  repeated RoundInfo rounds = 6;
+}
+
+message RoundInfo {
+  string id = 1;
+  string quiz_id = 2;
+  string title = 3;
+  int32 round_num = 4;
+  string status = 5; 
+  repeated QuestionInfo questions = 6;
+}
+
+message QuestionInfo {
+  string id = 1;
+  string text = 2;
+  string correct_answer = 3;
+  int32 points = 4;
+  double correct_rate = 5;
+}
+
+message QuestionInput {
+  string text = 1;
+  string correct_answer = 2;
+  int32 points = 3;
+}
+
+message CreateQuizReq {
+  string title = 1;
+  string quiz_date = 2;
+}
+
+message CreateQuizResp {
+  string id = 1;
+  string status = 2;
+}
+
+message GetQuizzesReq {
+}
+
+message GetQuizzesResp {
+  repeated QuizInfo quizzes = 1;
+}
+
+message GetQuizByIdReq {
+  string id = 1;
+}
+
+message GetQuizByIdResp {
+  QuizInfo quiz = 1;
+}
+
+message AddRoundReq {
+  string id = 1; 
+  string title = 2;
+  int32 round_num = 3;
+  repeated QuestionInput questions = 4;
+}
+
+message AddRoundResp {
+  string round_id = 1;
+}
+
+message UpdateRoundStatusReq {
+  string id = 1; 
+  string status = 2; 
+}
+
+message UpdateRoundStatusResp {
+  string id = 1;
+  string status = 2;
+}
+
+message FinishQuizReq {
+  string id = 1;
+}
+
+message FinishQuizResp {
+  string id = 1;
+  string status = 2;
+}
+
+message CheckQuizExistsReq {
+  string quiz_id = 1;
+}
+
+message CheckQuizExistsResp {
+  bool exists = 1;
+  string status = 2;
+}
+
+message VerifyAnswerReq {
+  string quiz_id = 1;
+  string round_id = 2;
+  string question_id = 3;
+  string answer = 4;
+}
+
+message VerifyAnswerResp {
+  bool is_correct = 1;
+  int32 points = 2;
+  string msg = 3;
+}
