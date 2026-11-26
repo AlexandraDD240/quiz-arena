@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"quiz-arena/quiz-service/config"
+	"quiz-arena/quiz-service/internal/bootstrap"
 )
 
 func main() {
@@ -14,11 +15,14 @@ func main() {
 		panic(fmt.Sprintf("ошибка загрузки конфига: %v", err))
 	}
 
-	slog.Info("quiz-service конфиг загружен",
-		"http_port", cfg.Server.HTTPPort,
-		"grpc_port", cfg.Server.GRPCPort,
+	pgStorage := bootstrap.InitPGStorage(cfg)
+	redisCache := bootstrap.InitRedisCache(cfg)
+
+	slog.Info("quiz-service подключился к БД и Redis",
 		"db", cfg.Database.DBName,
+		"redis_port", cfg.Redis.Port,
+		"pg_ready", pgStorage != nil,
+		"redis_ready", redisCache != nil,
 	)
 
-	
 }
