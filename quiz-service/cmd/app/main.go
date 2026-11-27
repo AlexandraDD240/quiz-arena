@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"log/slog"
 	"os"
 
 	"quiz-arena/quiz-service/config"
@@ -17,12 +16,8 @@ func main() {
 
 	pgStorage := bootstrap.InitPGStorage(cfg)
 	redisCache := bootstrap.InitRedisCache(cfg)
+	qService := bootstrap.InitQuizService(pgStorage, redisCache)
+	qApi := bootstrap.InitQuizServiceAPI(qService)
 
-	slog.Info("quiz-service подключился к БД и Redis",
-		"db", cfg.Database.DBName,
-		"redis_port", cfg.Redis.Port,
-		"pg_ready", pgStorage != nil,
-		"redis_ready", redisCache != nil,
-	)
-
+	bootstrap.AppRun(cfg, qApi)
 }

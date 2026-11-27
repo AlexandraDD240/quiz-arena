@@ -20,5 +20,4 @@ func main() {
 		"db", cfg.Database.DBName,
 	)
 
-	// TODO: инициализация БД, Redis, gRPC-клиента, Kafka и запуск сервера
 }
