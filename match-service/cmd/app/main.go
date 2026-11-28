@@ -2,10 +2,10 @@ package main
 
 import (
 	"fmt"
-	"log/slog"
 	"os"
 
 	"quiz-arena/match-service/config"
+	"quiz-arena/match-service/internal/bootstrap"
 )
 
 func main() {
@@ -13,11 +13,10 @@ func main() {
 	if err != nil {
 		panic(fmt.Sprintf("ошибка загрузки конфига: %v", err))
 	}
-
-	slog.Info("match-service конфиг загружен",
-		"http_port", cfg.Server.HTTPPort,
-		"quiz_grpc", cfg.QuizService.GRPCAddr,
-		"db", cfg.Database.DBName,
-	)
-
+	pg := bootstrap.InitPGStorage(cfg)
+	redis := bootstrap.InitRedisCache(cfg)
+	qc := bootstrap.InitQuizClient(cfg)
+	ms := bootstrap.InitMatchService(pg, redis, qc)
+	api := bootstrap.InitMatchServiceAPI(ms)
+	bootstrap.AppRun(cfg, api)
 }
