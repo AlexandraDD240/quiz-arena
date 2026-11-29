@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
 
@@ -18,5 +19,10 @@ func main() {
 	qc := bootstrap.InitQuizClient(cfg)
 	ms := bootstrap.InitMatchService(pg, redis, qc)
 	api := bootstrap.InitMatchServiceAPI(ms)
+	worker := bootstrap.InitOutboxWorker(cfg, pg)
+	consumer := bootstrap.InitQuizConsumer(cfg, pg)
+	ctx := context.Background()
+	go worker.Start(ctx)
+	go consumer.Start(ctx)
 	bootstrap.AppRun(cfg, api)
 }
