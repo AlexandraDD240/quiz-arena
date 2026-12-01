@@ -110,6 +110,53 @@ services:
     networks:
       - quiz-net
 
+
+  quiz-service:
+    build:
+      context: ./quiz-service
+      dockerfile: Dockerfile
+    container_name: quiz-service
+    restart: on-failure
+    environment:
+      CONFIG_PATH: /app/config.docker.yaml
+      SWAGGER_PATH: /app/internal/pb/swagger/quiz_api/quiz.swagger.json
+    ports:
+      - "8081:8081"
+      - "50051:50051"
+    depends_on:
+      quiz-db:
+        condition: service_healthy
+      quiz-redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    networks:
+      - quiz-net
+
+  match-service:
+    build:
+      context: ./match-service
+      dockerfile: Dockerfile
+    container_name: match-service
+    restart: on-failure
+    environment:
+      CONFIG_PATH: /app/config.docker.yaml
+      SWAGGER_PATH: /app/internal/pb/swagger/match_api/match.swagger.json
+    ports:
+      - "8082:8082"
+      - "50052:50052"
+    depends_on:
+      match-db:
+        condition: service_healthy
+      match-redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      quiz-service:
+        condition: service_started
+    networks:
+      - quiz-net
+
 volumes:
   quiz_db_data:
   match_db_data:

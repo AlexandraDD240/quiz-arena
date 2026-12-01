@@ -1,0 +1,23 @@
+server:
+  http_port: 8081
+  grpc_port: 50051
+
+database:
+  host: "quiz-db"
+  port: 5432
+  username: "admin"
+  password: "admin"
+  name: "quiz_db"
+  ssl_mode: "disable"
+
+redis:
+  host: "quiz-redis"
+  port: 6379
+  password: ""
+  db: 0
+
+kafka:
+  host: "kafka"
+  port: 9094
+  quiz_events_topic: "quiz.events"
+  match_events_topic: "match.events"
